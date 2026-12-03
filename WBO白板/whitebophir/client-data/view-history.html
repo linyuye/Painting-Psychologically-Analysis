@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>查看历史记录 - 画板系统</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f3f4f6;
+            background-image: 
+                radial-gradient(at 40% 20%, hsla(28,100%,74%,0.4) 0px, transparent 50%),
+                radial-gradient(at 80% 0%, hsla(189,100%,56%,0.4) 0px, transparent 50%),
+                radial-gradient(at 0% 50%, hsla(355,100%,93%,0.4) 0px, transparent 50%),
+                radial-gradient(at 80% 50%, hsla(340,100%,76%,0.4) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, hsla(22,100%,77%,0.4) 0px, transparent 50%),
+                radial-gradient(at 80% 100%, hsla(242,100%,70%,0.4) 0px, transparent 50%),
+                radial-gradient(at 0% 0%, hsla(343,100%,76%,0.4) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: #333;
+        }
+        h1, h3 { color: #1f2937; }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            padding: 24px 32px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.05), 0 0 0 1px rgba(255,255,255,0.5) inset;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        .back-btn {
+            padding: 10px 20px;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            color: #4b5563;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-block;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            font-family: inherit;
+        }
+        .back-btn:hover {
+            background: #f9fafb;
+            border-color: #d1d5db;
+            color: #1f2937;
+            transform: translateY(-1px);
+        }
+        #backBoardBtn {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+        }
+        #backBoardBtn:hover {
+            box-shadow: 0 6px 16px rgba(99, 102, 241, 0.3);
+            background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+            color: white;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        @media (max-width: 768px) {
+            .content { grid-template-columns: 1fr; }
+        }
+        .section {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(16px);
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.04), 0 0 0 1px rgba(255,255,255,0.5) inset;
+        }
+        .section h3 {
+            margin-top: 0;
+            color: #1f2937;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            font-size: 18px;
+        }
+        .image-section img {
+            width: 100%;
+            max-width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+        }
+        .analysis-result {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 15px 0;
+            border-left: 4px solid #6366f1;
+            color: #334155;
+            line-height: 1.6;
+            font-size: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+        }
+        .questionnaire-section {
+            grid-column: 1 / -1;
+        }
+        .questionnaire-type {
+            display: inline-block;
+            background: #e0e7ff;
+            color: #4338ca;
+            padding: 6px 14px;
+            border-radius: 20px;
+            margin: 0 0 16px 0;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .question-item {
+            background: white;
+            padding: 16px 20px;
+            margin: 12px 0;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            border-left: 4px solid #8b5cf6;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.01);
+            transition: transform 0.2s;
+        }
+        .question-item:hover {
+            transform: translateX(4px);
+        }
+        .question-text {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+        .question-answer {
+            color: #4b5563;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .meta-info {
+            background: #f3f4f6;
+            padding: 16px;
+            border-radius: 10px;
+            margin: 10px 0;
+            font-size: 14px;
+            color: #4b5563;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: #6366f1;
+            font-weight: 500;
+            font-size: 16px;
+            grid-column: 1 / -1;
+        }
+    </style>
+</head>
+<body>
+    <script src="js/home-button.js"></script>
+    <div class="container">        <div class="header">
+            <h1>历史记录详情</h1>
+            <div>
+                <a href="/profile.html" class="back-btn">返回个人主页</a>
+                <a id="backBoardBtn" class="back-btn" style="margin-left:10px;">返回白板</a>
+            </div>
+        </div>
+
+        <div id="content" class="content">
+            <div class="loading">正在加载...</div>
+        </div>
+    </div>    <script>
+        // 检查登录状态
+        const username = localStorage.getItem('username');
+        const token = localStorage.getItem('token');
+        
+        if (!username || !token) {
+            document.getElementById('content').innerHTML = `
+                <div class="section">
+                    <h3>未登录</h3>
+                    <p style="color: #ff6b6b;">您需要登录才能查看历史记录详情</p>
+                    <a href="/auth/login.html" class="back-btn">前往登录</a>
+                </div>
+            `;
+        } else {
+            // 添加返回白板按钮的事件监听
+            document.getElementById('backBoardBtn').addEventListener('click', function() {
+                // 获取最近访问的 board
+                let recentBoards = JSON.parse(localStorage.getItem('recent-boards') || '[]');
+                let boardName = recentBoards.length > 0 ? recentBoards[0] : 'anonymous';
+                
+                // 跳转并携带 token
+                let url = `/boards/${encodeURIComponent(boardName)}`;
+                if (token) url += `?token=${token}`;
+                window.location.href = url;
+            });
+            
+            // 获取URL参数中的ID
+            const urlParams = new URLSearchParams(window.location.search);
+            const recordId = urlParams.get('id');
+
+            // 从sessionStorage获取详细数据，如果没有则重新请求
+            let historyDetail = null;
+            try {
+                const stored = sessionStorage.getItem('currentHistoryDetail');
+                if (stored) {
+                    historyDetail = JSON.parse(stored);
+                    displayHistoryDetail(historyDetail);
+                } else {
+                    fetchHistoryDetail(recordId);
+                }
+            } catch (error) {
+                console.error('Error parsing stored data:', error);
+                fetchHistoryDetail(recordId);
+            }
+        }// 获取历史记录详情
+        async function fetchHistoryDetail(id) {
+            try {
+                console.log('正在获取历史记录详情，ID:', id);
+                
+                // 确保ID是有效的
+                if (!id) {
+                    showError('无效的记录ID');
+                    return;
+                }
+                
+                // 获取token
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    console.error('未找到有效的登录凭证');
+                    showError('您的登录状态已失效，请重新登录');
+                    setTimeout(() => {
+                        window.location.href = '/auth/login.html';
+                    }, 2000);
+                    return;
+                }
+                
+                const response = await fetch('http://localhost:3000/api/history/detail/' + id, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('成功获取历史记录详情:', data);
+                    displayHistoryDetail(data);
+                } else {
+                    if (response.status === 401 || response.status === 403) {
+                        showError('登录状态已过期，请重新登录');
+                        setTimeout(() => {
+                            // 清除所有与登录相关的本地存储
+                            localStorage.removeItem('username');
+                            localStorage.removeItem('token');
+                            sessionStorage.removeItem('currentHistoryDetail');
+                            window.location.href = '/auth/login.html';
+                        }, 2000);
+                        return;
+                    }
+                    
+                    const errorData = await response.json().catch(() => ({}));
+                    console.error('获取历史记录详情失败:', response.status, errorData);
+                    showError(`获取历史记录失败: ${errorData.error || response.statusText || '未知错误'}`);
+                }
+            } catch (error) {
+                console.error('获取历史记录详情出错:', error);
+                showError('获取历史记录失败: ' + (error.message || '网络错误'));
+            }
+        }
+
+        // 显示历史记录详情
+        function displayHistoryDetail(data) {
+            const content = document.getElementById('content');
+            
+            content.innerHTML = `
+                <div class="section">
+                    <h3>基本信息</h3>
+                    <div class="meta-info">
+                        <div><strong>用户：</strong> ${data.id || '未知'}</div>
+                        <div><strong>分析时间：</strong> ${new Date(data.timestamp).toLocaleString()}</div>
+                    </div>
+                </div>                <div class="section image-section">
+                    <h3>绘画作品</h3>
+                    ${data.imageBase64 ? 
+                        `<img src="${data.imageBase64.startsWith('data:') ? data.imageBase64 : 'data:image/png;base64,' + data.imageBase64}" alt="用户绘画" />` : 
+                        '<p>无绘画数据</p>'
+                    }
+                </div>
+
+                <div class="section">
+                    <h3>图像分析结果</h3>
+                    <div class="analysis-result">
+                        ${formatAnalysisResult(data.imageAnalysisResult)}
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>问卷分析结果</h3>
+                    <div class="analysis-result">
+                        ${formatQuestionnaireResult(data.questionnaireResult)}
+                    </div>
+                </div>
+
+                <div class="section questionnaire-section">
+                    <h3>问卷详情</h3>
+                    ${formatQuestionnaire(data.questionnaire)}
+                </div>
+            `;
+        }
+
+        // 格式化分析结果
+        function formatAnalysisResult(result) {
+            if (!result) return '暂无图像分析结果';
+            
+            console.log('图像分析结果原始数据:', result);
+            
+            try {
+                // 格式1: answer字段(百度文心一言API格式)
+                if (result.answer) {
+                    if (typeof result.answer === 'string') {
+                        return result.answer;
+                    }
+                    if (result.answer.content) {
+                        return result.answer.content;
+                    }
+                }
+                
+                // 格式2: result字段
+                if (result.result) {
+                    if (typeof result.result === 'string') {
+                        return result.result;
+                    }
+                    if (result.result.content) {
+                        return result.result.content;
+                    }
+                }
+                
+                // 格式3: data字段
+                if (result.data) {
+                    if (typeof result.data === 'string') {
+                        return result.data;
+                    }
+                    // 如果data是对象，尝试提取output或content
+                    if (typeof result.data === 'object') {
+                        if (result.data.output) return result.data.output;
+                        if (result.data.content) return result.data.content;
+                    }
+                }
+                
+                // 格式4: output字段
+                if (result.output) {
+                    return result.output;
+                }
+                
+                // 格式5: content字段
+                if (result.content) {
+                    return result.content;
+                }
+                
+                // 格式6: 直接是字符串
+                if (typeof result === 'string') {
+                    return result;
+                }
+                
+                // 如果都没有，打印完整结构帮助调试
+                console.warn('未识别的图像分析结果格式:', JSON.stringify(result, null, 2));
+                return '图像分析结果格式未识别，请查看控制台日志';
+            } catch (error) {
+                console.error('格式化图像分析结果出错:', error);
+                return '图像分析结果格式解析失败';
+            }
+        }
+
+        // 格式化问卷分析结果
+        function formatQuestionnaireResult(result) {
+            if (!result) return '暂无问卷分析结果';
+            
+            console.log('问卷结果原始数据:', result);
+            
+            // 尝试不同的格式路径
+            try {
+                // 格式1: answer字段(百度文心一言API格式)
+                if (result.answer) {
+                    // 如果answer是字符串，直接返回
+                    if (typeof result.answer === 'string') {
+                        return result.answer;
+                    }
+                    // 如果answer是对象，提取content
+                    if (result.answer.content) {
+                        return result.answer.content;
+                    }
+                }
+                
+                // 格式2: result字段
+                if (result.result) {
+                    if (typeof result.result === 'string') {
+                        return result.result;
+                    }
+                    if (result.result.content) {
+                        return result.result.content;
+                    }
+                }
+                
+                // 格式3: choices[0].message.content (OpenAI格式)
+                if (result.choices && result.choices[0] && result.choices[0].message) {
+                    return result.choices[0].message.content;
+                }
+                
+                // 格式4: 直接是字符串
+                if (typeof result === 'string') {
+                    return result;
+                }
+                
+                // 格式5: 对象中有content字段
+                if (result.content) {
+                    return result.content;
+                }
+                
+                // 如果都没有，打印完整结构帮助调试
+                console.warn('未识别的问卷结果格式:', JSON.stringify(result, null, 2));
+                return '问卷分析结果格式未识别，请查看控制台日志';
+            } catch (error) {
+                console.error('格式化问卷结果出错:', error);
+                return '问卷分析结果格式解析失败';
+            }
+        }
+
+        // 格式化问卷数据
+        function formatQuestionnaire(questionnaire) {
+            if (!questionnaire) return '<p>无问卷数据</p>';
+            
+            // 检查问卷数据是否为空对象
+            if (typeof questionnaire === 'object' && Object.keys(questionnaire).length === 0) {
+                return '<p>暂无问卷数据</p>';
+            }
+            
+            let html = '';
+            
+            // 处理不同的问卷数据格式
+            try {
+                // 如果是对象，遍历每种问卷类型
+                Object.keys(questionnaire).forEach(type => {
+                    const questionData = questionnaire[type];
+                    
+                    // 显示问卷类型标题
+                    html += `<div class="questionnaire-type">${type} 问卷</div>`;
+                    
+                    // 处理数组格式的问卷
+                    if (Array.isArray(questionData)) {
+                        questionData.forEach((item, index) => {
+                            if (item && item.question) {
+                                html += `
+                                    <div class="question-item">
+                                        <div class="question-text">${index + 1}. ${item.question}</div>
+                                        <div class="question-answer">
+                                            <strong>选择：</strong> ${item.selected || item.option || '未选择'} 
+                                            ${item.description ? `- ${item.description}` : ''}
+                                            ${item.score !== null && item.score !== undefined ? ` (得分: ${item.score})` : ''}
+                                        </div>
+                                    </div>
+                                `;
+                            }
+                        });
+                    }
+                    // 处理对象格式的问卷（问题作为key）
+                    else if (typeof questionData === 'object') {
+                        let index = 1;
+                        Object.entries(questionData).forEach(([question, answer]) => {
+                            html += `
+                                <div class="question-item">
+                                    <div class="question-text">${index}. ${question}</div>
+                                    <div class="question-answer">
+                                        ${typeof answer === 'object' ? 
+                                            `<strong>选择：</strong> ${answer.option || ''} - ${answer.description || ''} 
+                                             ${answer.score !== null && answer.score !== undefined ? `(得分: ${answer.score})` : ''}` :
+                                            `<strong>回答：</strong> ${answer}`
+                                        }
+                                    </div>
+                                </div>
+                            `;
+                            index++;
+                        });
+                    }
+                });
+                
+                if (html === '') {
+                    return '<p>问卷数据格式异常</p>';
+                }
+            } catch (error) {
+                console.error('格式化问卷数据出错:', error);
+                return '<p>问卷数据解析失败</p>';
+            }
+            
+            return html || '<p>暂无问卷数据</p>';
+        }
+
+        // 显示错误信息
+        function showError(message) {
+            document.getElementById('content').innerHTML = `
+                <div class="section">
+                    <h3>错误</h3>
+                    <p style="color: #ff6b6b;">${message}</p>
+                    <a href="/profile.html" class="back-btn">返回个人主页</a>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

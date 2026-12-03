@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+    <meta charset="UTF-8">
+    <title>心理测评问卷</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+        body { 
+            font-family: 'Inter', system-ui, -apple-system, sans-serif; 
+            margin: 40px 20px; 
+            background: #f3f4f6;
+            background-image: 
+                radial-gradient(at 40% 20%, hsla(28,100%,74%,0.4) 0px, transparent 50%),
+                radial-gradient(at 80% 0%, hsla(189,100%,56%,0.4) 0px, transparent 50%),
+                radial-gradient(at 0% 50%, hsla(355,100%,93%,0.4) 0px, transparent 50%),
+                radial-gradient(at 80% 50%, hsla(340,100%,76%,0.4) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, hsla(22,100%,77%,0.4) 0px, transparent 50%),
+                radial-gradient(at 80% 100%, hsla(242,100%,70%,0.4) 0px, transparent 50%),
+                radial-gradient(at 0% 0%, hsla(343,100%,76%,0.4) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: #333;
+        }
+        .container { 
+            max-width: 800px; 
+            margin: 0 auto; 
+            background: rgba(255, 255, 255, 0.9); 
+            backdrop-filter: blur(16px);
+            border-radius: 20px; 
+            box-shadow: 0 16px 40px rgba(0,0,0,0.06), 0 0 0 1px rgba(255,255,255,0.5) inset; 
+            padding: 40px; 
+        }
+        h2 { 
+            text-align: center; 
+            color: #1f2937; 
+            font-weight: 600;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        .select-group { 
+            text-align: center; 
+            margin-bottom: 40px; 
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+            border: 1px solid #f3f4f6;
+        }
+        .select-group label {
+            font-weight: 500;
+            color: #4b5563;
+        }
+        select { 
+            padding: 10px 20px; 
+            border-radius: 8px; 
+            border: 1px solid #d1d5db; 
+            font-size: 16px; 
+            margin-left: 10px;
+            outline: none;
+            background: #f9fafb;
+            color: #1f2937;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        select:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+        .question { 
+            margin-bottom: 30px; 
+            padding: 24px; 
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+            border: 1px solid #f3f4f6;
+            transition: transform 0.2s ease;
+        }
+        .question:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.04);
+        }
+        .question label { 
+            font-weight: 600; 
+            display: block; 
+            margin-bottom: 16px; 
+            color: #1f2937; 
+            font-size: 17px;
+        }
+        .options { 
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 12px; 
+        }
+        .option-btn { 
+            background: #f3f4f6; 
+            border: 1px solid transparent; 
+            border-radius: 8px; 
+            padding: 12px 20px; 
+            cursor: pointer; 
+            transition: all 0.2s; 
+            font-size: 15px;
+            color: #4b5563;
+            font-weight: 500;
+        }
+        .option-btn:hover {
+            background: #e5e7eb;
+            color: #1f2937;
+        }
+        .option-btn.selected { 
+            background: #6366f1; 
+            color: #fff; 
+            border-color: #6366f1; 
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+        }        
+        #submitBtnquestionnaire { 
+            display: block; 
+            width: 100%; 
+            margin: 40px 0 0 0; 
+            padding: 16px; 
+            font-size: 18px; 
+            font-weight: 600;
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); 
+            color: #fff; 
+            border: none; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.2);
+        }
+        #submitBtnquestionnaire:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(99, 102, 241, 0.3);
+        }
+        #result { 
+            margin-top: 30px; 
+            color: #333; 
+        }
+        .analysis-section { 
+            margin: 24px 0; 
+            padding: 24px; 
+            border-radius: 12px; 
+            background: white;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.03);
+            border: 1px solid #e5e7eb;
+        }
+        .analysis-title { 
+            margin: 0 0 20px 0; 
+            font-size: 20px; 
+            font-weight: 600; 
+            color: #1f2937;
+            display: flex;
+            align-items: center;
+        }
+        .analysis-title::before {
+            content: "✨";
+            margin-right: 8px;
+        }
+        .analysis-content { 
+            background: #f9fafb; 
+            padding: 20px; 
+            border-radius: 8px; 
+            line-height: 1.7; 
+            color: #4b5563;
+            font-size: 15px;
+        }
+        .loading-text { 
+            text-align: center; 
+            color: #6366f1; 
+            font-weight: 500;
+            padding: 20px;
+        }
+        .error-text { 
+            color: #ef4444; 
+            background: #fef2f2;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid #fee2e2;
+        }
+        .success-text { 
+            color: #059669; 
+            background: #ecfdf5;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid #d1fae5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>心理测评问卷</h2>
+        <div class="select-group">
+            <label for="questionnaireType">选择问卷类型：</label>
+            <select id="questionnaireType">
+                <option value="点我提交">点我提交</option>
+                <option value="贝克抑郁问卷">贝克抑郁问卷</option>
+                <option value="STAI">STAI</option>
+                <option value="大五人格测试">大五人格测试</option>
+            </select>
+        </div>
+        <form id="questionnaireForm"></form>
+        <button type="button" id="submitBtnquestionnaire">提交</button>
+        <div id="result"></div>
+    </div>    <script src="js/auth-utils.js"></script>
+    <script src="js/save-analysis.js"></script>
+    <script src="js/questionnaire.js"></script>    
+    <script src="js/home-button.js"></script>
+    <script>
+        // 解析JWT token获取用户信息
+        function parseJWT(token) {
+            try {
+                const base64Url = token.split('.')[1];
+                const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+                const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+                    return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                }).join(''));
+                return JSON.parse(jsonPayload);
+            } catch (error) {
+                console.error('解析JWT token失败:', error);
+                return null;
+            }
+        }
+
+        // 检查登录状态
+        document.addEventListener('DOMContentLoaded', function() {
+            // 检查token和用户名
+            const token = localStorage.getItem('token');
+            let username = localStorage.getItem('username');
+            
+            // 如果有token但没有用户名，尝试从token中解析
+            if (token && !username) {
+                const tokenData = parseJWT(token);
+                if (tokenData && tokenData.username) {
+                    username = tokenData.username;
+                    localStorage.setItem('username', username);
+                    console.log('从token解析用户名:', username);
+                }
+            }
+            
+            // 如果未登录，仍可以使用问卷，但需要提示用户
+            if (!username || !token) {
+                const container = document.querySelector('.container');
+                const loginWarning = document.createElement('div');
+                loginWarning.style.backgroundColor = '#fff3cd';
+                loginWarning.style.color = '#856404';
+                loginWarning.style.padding = '10px';
+                loginWarning.style.marginBottom = '20px';
+                loginWarning.style.borderRadius = '5px';
+                loginWarning.style.textAlign = 'center';
+                loginWarning.innerHTML = '提示：您当前未登录。完成测评后建议<a href="/auth/login.html" style="color:#856404;font-weight:bold;">登录</a>以保存记录。';
+                container.insertBefore(loginWarning, container.firstChild);
+            } else {
+                // 已登录，显示欢迎信息
+                const container = document.querySelector('.container');
+                const welcomeMsg = document.createElement('div');
+                welcomeMsg.style.backgroundColor = '#d4edda';
+                welcomeMsg.style.color = '#155724';
+                welcomeMsg.style.padding = '10px';
+                welcomeMsg.style.marginBottom = '20px';
+                welcomeMsg.style.borderRadius = '5px';
+                welcomeMsg.style.textAlign = 'center';
+                welcomeMsg.innerHTML = `欢迎，${username}！您的测评结果将自动保存到您的账户中。`;
+                container.insertBefore(welcomeMsg, container.firstChild);
+            }
+        });
+    </script>
+</body>
+</html>

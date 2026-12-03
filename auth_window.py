@@ -65,7 +65,6 @@ class AuthWindow:
         username = self.login_username.get().strip()
         password = self.login_password.get().strip()
 
-        print(f"[DEBUG] 登录尝试 - 用户名: {username}, 密码: {password}")  # 调试输出
 
         if not username or not password:
             messagebox.showerror("错误", "用户名和密码不能为空")

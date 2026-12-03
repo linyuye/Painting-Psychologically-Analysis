@@ -80,9 +80,9 @@ python main.py
 
 ## 配置说明
 
-- `token.txt` - 需要配置百度千帆API密钥
+- 根目录本地 `token.txt` - Python 百度客户端凭证，不进入 Git；必须自行创建。
 - API地址：https://qianfan.baidubce.com/v2/app/conversation
-- 服务器token：绘画心理分析v1.1 - 副本\WBO白板\whitebophir\server\server.js或者绘画心理分析v1.1 - 副本\WBO白板\whitebophir\server\token.txt  
+- 白板服务器凭证：环境变量 `WENXIN_TOKEN`，或服务器私有的 `WBO白板/whitebophir/server/token.txt`；禁止放入前端静态目录或源码。  
 
 ## 依赖要求
 
@@ -97,3 +97,12 @@ python main.py
 ## 许可证
 
 详见项目内各子模块的LICENSE文件
+
+## 2026-12-03 服务器源码同步
+
+- `WBO白板/whitebophir/` 现包含服务器实际白板源码，不再只是无法独立检出的嵌套 Git 指针；保留 WBO 原始许可证。
+- `auth/` 同步服务器认证服务：50 MB 请求体、CORS 处理及分析结果 SQLite/MongoDB 双写。
+- 根目录保留 GitHub 的百度千帆 Python 客户端；`心理分析/` 单独保留服务器 Coze 版本。两者不是同一个模型后端，不应互相覆盖。运行 Coze 版本前切换到该目录并提供自己的本地 `token.txt`。
+- 认证服务启动前必须设置 `JWT_SECRET` 和 `REGISTRATION_INVITE_CODE`。Coze 目录的问卷调用需设置 `SILICONFLOW_API_KEY`。`.env.example` 只列出变量，程序不会自动加载 `.env`。
+- 不同步 token、用户数据库、绘画、日志、依赖目录和 Python 缓存。已进入历史的旧凭证必须撤销/轮换；本次提交不重写 Git 历史。
+- 本次为源码同步和凭证处理，不代表已完成生产安全加固或端到端验证。生产服务未部署这些改动。

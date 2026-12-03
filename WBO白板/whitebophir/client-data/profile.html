@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人主页 - 画板系统</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f3f4f6;
+            background-image: 
+                radial-gradient(at 40% 20%, hsla(28,100%,74%,0.4) 0px, transparent 50%),
+                radial-gradient(at 80% 0%, hsla(189,100%,56%,0.4) 0px, transparent 50%),
+                radial-gradient(at 0% 50%, hsla(355,100%,93%,0.4) 0px, transparent 50%),
+                radial-gradient(at 80% 50%, hsla(340,100%,76%,0.4) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, hsla(22,100%,77%,0.4) 0px, transparent 50%),
+                radial-gradient(at 80% 100%, hsla(242,100%,70%,0.4) 0px, transparent 50%),
+                radial-gradient(at 0% 0%, hsla(343,100%,76%,0.4) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            padding: 20px 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(255,255,255,0.5) inset;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            font-weight: 600;
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .user-name {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .logout-btn {
+            padding: 10px 20px;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            color: #4b5563;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            font-family: inherit;
+        }
+
+        .logout-btn:hover {
+            background: #f9fafb;
+            border-color: #d1d5db;
+            color: #1f2937;
+            transform: translateY(-1px);
+        }
+        
+        #backBoardBtn {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+        }
+        #backBoardBtn:hover {
+            box-shadow: 0 6px 16px rgba(99, 102, 241, 0.3);
+            background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+            color: white;
+        }
+
+        .history-container {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(16px);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(255,255,255,0.5) inset;
+        }
+
+        .history-item {
+            border: 1px solid #f3f4f6;
+            background: white;
+            margin-bottom: 16px;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+        }
+        
+        .history-item:hover {
+            border-color: #e5e7eb;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+            transform: translateY(-2px);
+        }
+
+        .history-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .history-item img {
+            width: 120px;
+            height: 72px;
+            object-fit: cover;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .history-info {
+            flex-grow: 1;
+            margin: 0 24px;
+        }
+
+        .history-date {
+            font-size: 14px;
+            font-weight: 500;
+            color: #6b7280;
+            margin-bottom: 4px;
+        }
+
+        .history-type {
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-block;
+            background: #f0fdf4;
+            color: #166534;
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-top: 6px;
+        }
+
+        .history-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .history-actions button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .view-btn {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .view-btn:hover {
+            background: #e5e7eb;
+            color: #1f2937;
+        }
+
+        .delete-btn {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .delete-btn:hover {
+            background: #fecaca;
+            color: #b91c1c;
+        }
+
+        .empty-history {
+            text-align: center;
+            padding: 60px 20px;
+            color: #9ca3af;
+            font-size: 16px;
+            background: #f9fafb;
+            border-radius: 12px;
+            border: 2px dashed #e5e7eb;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="user-info">
+                <div class="user-avatar"></div>
+                <div class="user-name"></div>
+            </div>
+            <button class="logout-btn" onclick="logout()">退出登录</button>
+            <button class="logout-btn" id="backBoardBtn" style="margin-left:10px;">返回白板</button>
+        </div>
+
+        <div class="history-container">
+            <div id="historyList">
+                <!-- 历史记录将通过 JavaScript 动态插入 -->
+            </div>
+        </div>
+        <script src="js/home-button.js"></script>
+    </div>
+
+    <script>        // 检查登录状态
+        const username = localStorage.getItem('username');
+        const token = localStorage.getItem('token');
+        if (!username || !token) {
+            // 登录状态不完整，重定向到登录页面
+            localStorage.removeItem('username');
+            localStorage.removeItem('token');
+            window.location.href = '/auth/login.html';
+        }
+
+        // 设置用户信息
+        document.querySelector('.user-avatar').textContent = username[0].toUpperCase();
+        document.querySelector('.user-name').textContent = username;        // 获取历史记录
+        async function fetchHistory() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('http://8.147.234.141:3000/api/history?username=' + encodeURIComponent(username), {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                if (response.ok) {
+                    const data = await response.json();
+                    displayHistory(data);
+                } else {
+                    if (response.status === 401 || response.status === 403) {
+                        // token 无效或过期，重新登录
+                        alert('登录已过期，请重新登录');
+                        logout();
+                        return;
+                    }
+                    throw new Error('Failed to fetch history');
+                }
+            } catch (error) {
+                console.error('Error fetching history:', error);
+                showEmptyHistory('获取历史记录失败');
+            }
+        }
+
+        // 显示历史记录
+        function displayHistory(historyData) {
+            const historyList = document.getElementById('historyList');
+
+            if (!historyData || historyData.length === 0) {
+                showEmptyHistory('暂无历史记录');
+                return;
+            } historyList.innerHTML = historyData.map(item => {
+                // 处理缩略图的 base64 数据，确保有正确的前缀
+                let thumbnailSrc = 'placeholder.png';
+                if (item.thumbnail) {
+                    thumbnailSrc = item.thumbnail.startsWith('data:') ? item.thumbnail : 'data:image/png;base64,' + item.thumbnail;
+                }
+
+                return `
+                <div class="history-item">
+                    <img src="${thumbnailSrc}" alt="画板预览">
+                    <div class="history-info">
+                        <div class="history-date">${new Date(item.date).toLocaleString()}</div>
+                        <div class="history-type">问题类型: ${item.questionType || '未分类'}</div>
+                    </div>
+                    <div class="history-actions">
+                        <button class="view-btn" onclick="viewHistory('${item._id || item.id}')">查看</button>
+                        <button class="delete-btn" onclick="deleteHistory('${item._id || item.id}')">删除</button>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // 显示空历史记录状态
+        function showEmptyHistory(message) {
+            document.getElementById('historyList').innerHTML = `
+                <div class="empty-history">
+                    <p>${message}</p>
+                </div>
+            `;
+        }        // 查看历史记录
+        async function viewHistory(id) {
+            // 获取具体的历史记录数据
+            try {
+                const token = localStorage.getItem('token');
+                console.log('正在获取历史记录详情，ID:', id);
+                const response = await fetch('http://8.147.234.141:3000/api/history/detail/' + id, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.ok) {
+                    const historyDetail = await response.json();
+                    console.log('成功获取历史记录详情:', historyDetail);
+
+                    // 将详细数据存储到 sessionStorage 中
+                    sessionStorage.setItem('currentHistoryDetail', JSON.stringify(historyDetail));
+
+                    // 跳转到查看历史页面，同时传递token以保持登录状态
+                    window.location.href = `/view-history.html?id=${id}`;
+                } else {
+                    if (response.status === 401 || response.status === 403) {
+                        // token 无效或过期，重新登录
+                        alert('登录已过期，请重新登录');
+                        logout();
+                        return;
+                    }
+                    const errorData = await response.json().catch(() => ({}));
+                    console.error('获取历史记录详情失败:', response.status, errorData);
+                    alert(`获取历史记录详情失败: ${errorData.error || response.statusText || '未知错误'}`);
+                }
+            } catch (error) {
+                console.error('获取历史记录详情出错:', error);
+                alert('获取历史记录详情失败: ' + (error.message || '网络错误'));
+            }
+        }        // 删除历史记录
+        async function deleteHistory(id) {
+            if (!confirm('确定要删除这条记录吗？')) {
+                return;
+            }
+
+            try {
+                const token = localStorage.getItem('token');
+                console.log('正在删除历史记录，ID:', id);
+                const response = await fetch('http://8.147.234.141:3000/api/history/' + id, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.ok) {
+                    alert('删除成功');
+                    fetchHistory(); // 重新加载历史记录
+                } else {
+                    if (response.status === 401 || response.status === 403) {
+                        // token 无效或过期，重新登录
+                        alert('登录已过期，请重新登录');
+                        logout();
+                        return;
+                    }
+                    const errorData = await response.json().catch(() => ({}));
+                    console.error('删除历史记录失败:', response.status, errorData);
+                    alert(`删除失败: ${errorData.error || response.statusText || '未知错误'}`);
+                }
+            } catch (error) {
+                console.error('删除历史记录出错:', error);
+                alert('删除失败: ' + (error.message || '网络错误'));
+            }
+        }        // 退出登录
+        function logout() {
+            // 清除所有与登录相关的本地存储
+            localStorage.removeItem('username');
+            localStorage.removeItem('token');
+            sessionStorage.removeItem('currentHistoryDetail');
+
+            // 调用后端登出接口（可选，如果后端需要处理）
+            const token = localStorage.getItem('token');
+            if (token) {
+                fetch('http://8.147.234.141:3000/api/auth/logout', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                }).catch(err => console.error('登出API调用失败:', err));
+            }
+
+            // 重定向到登录页面
+            window.location.href = '/auth/login.html';
+        }        // 返回白板按钮逻辑
+        const backBoardBtn = document.getElementById('backBoardBtn');
+        backBoardBtn.onclick = function () {
+            // 获取最近访问的 board
+            let recentBoards = JSON.parse(localStorage.getItem('recent-boards') || '[]');
+            let boardName = recentBoards.length > 0 ? recentBoards[0] : 'anonymous';
+
+            // 检查登录状态并携带token
+            let token = localStorage.getItem('token');
+            if (!token) {
+                // 如果没有token，说明登录状态可能已失效
+                alert('登录状态已失效，即将返回登录页面');
+                logout();
+                return;
+            }
+
+            // 跳转并带上 token
+            let url = `/boards/${encodeURIComponent(boardName)}`;
+            url += `?token=${token}`;
+            console.log('返回白板，URL:', url);
+            window.location.href = url;
+        };
+
+        // 页面加载时获取历史记录
+        fetchHistory();
+    </script>
+</body>
+
+</html>

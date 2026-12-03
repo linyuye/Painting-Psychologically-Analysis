@@ -1,0 +1,23 @@
+# Local secrets
+.env
+.env.*
+!.env.example
+token.txt
+*.pem
+*.key
+# Dependencies and generated files
+node_modules/
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+*.log
+*.db
+*.db-*
+*.sqlite*
+save_images/
+server-data/*
+!server-data/.gitignore
+*.tar.gz
+.vscode/
+.idea/

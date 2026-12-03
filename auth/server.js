@@ -10,7 +10,8 @@ const { MongoClient, ObjectId } = require('mongodb');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) throw new Error('JWT_SECRET must be configured');
 
 // MongoDB 连接配置
 const mongoUri = 'mongodb://localhost:27017';
@@ -18,11 +19,31 @@ const dbName = 'psychology_analysis';
 const collectionName = 'analysis_records';
 
 // Middleware
-app.use(express.json());
+app.use(express.json({ limit: '50mb' })); // 增加请求体大小限制以支持base64图片
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
 app.use(cookieParser());
+
+// CORS 配置 - 必须在所有路由之前
+app.use((req, res, next) => {
+    // 允许所有来源（生产环境应该限制具体域名）
+    res.header('Access-Control-Allow-Origin', req.headers.origin || '*');
+    res.header('Access-Control-Allow-Credentials', 'true');
+    res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS, PATCH');
+    res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, Accept, Origin');
+    res.header('Access-Control-Expose-Headers', 'Content-Length, X-JSON');
+    res.header('Access-Control-Max-Age', '86400');
+    
+    // 如果是OPTIONS预检请求，直接返回200
+    if (req.method === 'OPTIONS') {
+        return res.status(200).end();
+    }
+    next();
+});
+
+// 标准CORS中间件
 app.use(cors({
-    origin: true, // 允许所有来源，生产环境中应该设置具体的域名
-    credentials: true // 允许跨域发送cookies
+    origin: true,
+    credentials: true
 }));
 
 // 数据库连接
@@ -89,7 +110,7 @@ app.post('/api/auth/register', async (req, res) => {
         if (!username || !password || !email) {
             return res.status(400).json({ message: '用户名、密码和邮箱都是必填的' });
         }
-        if (verify != "Linyuye2025") {
+        if (!process.env.REGISTRATION_INVITE_CODE || verify !== process.env.REGISTRATION_INVITE_CODE) {
             return res.status(400).json({ message: '邀请码错误' });
         }
         // 检查用户名是否已存在
@@ -218,28 +239,113 @@ app.get('/api/auth/me', authenticateToken, async (req, res) => {
     }
 });
 
-// 保存分析结果
+// 保存分析结果 - 同时保存到 SQLite 和 MongoDB
 app.post('/api/saveAnalysis', async (req, res) => {
+    const client = new MongoClient(mongoUri);
     try {
         const data = req.body;
+        
+        // 打印接收到的数据信息（不打印完整的base64以避免日志过长）
+        console.log('收到保存分析结果请求:', {
+            username: data.id || data.username,
+            timestamp: data.timestamp,
+            hasImage: !!data.imageBase64,
+            imageSize: data.imageBase64 ? data.imageBase64.length : 0,
+            hasQuestionnaire: !!data.questionnaire,
+            hasImageAnalysis: !!data.imageAnalysisResult,
+            hasQuestionnaireResult: !!data.questionnaireResult
+        });
+        
+        // 验证必要字段
+        if (!data.id && !data.username) {
+            console.error('缺少必要字段: username/id');
+            return res.status(400).json({ 
+                success: false, 
+                error: '缺少必要字段: username' 
+            });
+        }
+        
+        // 准备数据，确保JSON字段格式正确
+        const username = data.id || data.username;
+        const timestamp = data.timestamp || new Date().toISOString();
+        const imageBase64 = data.imageBase64 || '';
+        
+        // 对于 MongoDB，保持对象格式
+        const mongoData = {
+            id: username,
+            username: username,
+            timestamp: timestamp,
+            imageBase64: imageBase64,
+            questionnaire: data.questionnaire || {},
+            imageAnalysisResult: data.imageAnalysisResult || {},
+            questionnaireResult: data.questionnaireResult || {},
+            cozeParams: data.cozeParams || {},
+            deepseekParams: data.deepseekParams || {}
+        };
+        
+        // 对于 SQLite，转换为 JSON 字符串
+        const questionnaire = typeof data.questionnaire === 'string' 
+            ? data.questionnaire 
+            : JSON.stringify(data.questionnaire || {});
+        const imageAnalysisResult = typeof data.imageAnalysisResult === 'string'
+            ? data.imageAnalysisResult
+            : JSON.stringify(data.imageAnalysisResult || {});
+        const questionnaireResult = typeof data.questionnaireResult === 'string'
+            ? data.questionnaireResult
+            : JSON.stringify(data.questionnaireResult || {});
+        const cozeParams = typeof data.cozeParams === 'string'
+            ? data.cozeParams
+            : JSON.stringify(data.cozeParams || {});
+        const deepseekParams = typeof data.deepseekParams === 'string'
+            ? data.deepseekParams
+            : JSON.stringify(data.deepseekParams || {});
+        
+        console.log('准备插入数据库...');
+        
+        // 1. 保存到 SQLite（备份）
         const stmt = await db.run(
             `INSERT INTO analysis_history (username, timestamp, imageBase64, questionnaire, imageAnalysisResult, questionnaireResult, cozeParams, deepseekParams)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
             [
-                data.id || data.username,
-                data.timestamp,
-                data.imageBase64,
-                JSON.stringify(data.questionnaire),
-                JSON.stringify(data.imageAnalysisResult),
-                JSON.stringify(data.questionnaireResult),
-                JSON.stringify(data.cozeParams),
-                JSON.stringify(data.deepseekParams)
+                username,
+                timestamp,
+                imageBase64,
+                questionnaire,
+                imageAnalysisResult,
+                questionnaireResult,
+                cozeParams,
+                deepseekParams
             ]
         );
-        res.json({ success: true, insertedId: stmt.lastID });
+        
+        console.log('✓ 数据成功保存到SQLite数据库, ID:', stmt.lastID);
+        
+        // 2. 保存到 MongoDB（主要查询数据库）
+        await client.connect();
+        const database = client.db(dbName);
+        const collection = database.collection(collectionName);
+        
+        const mongoResult = await collection.insertOne(mongoData);
+        console.log('✓ 数据成功保存到MongoDB数据库, ID:', mongoResult.insertedId);
+        
+        res.json({ 
+            success: true, 
+            insertedId: stmt.lastID,
+            mongoId: mongoResult.insertedId.toString()
+        });
+        
     } catch (error) {
-        console.error('保存分析结果错误:', error);
-        res.status(500).json({ success: false, error: '保存失败' });
+        console.error('✗ 保存分析结果错误:', error);
+        console.error('错误详情:', {
+            message: error.message,
+            stack: error.stack
+        });
+        res.status(500).json({ 
+            success: false, 
+            error: '保存失败: ' + error.message 
+        });
+    } finally {
+        await client.close();
     }
 });
 
