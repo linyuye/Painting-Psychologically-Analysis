@@ -96,7 +96,7 @@ python main.py
 
 ## 许可证
 
-详见项目内各子模块的LICENSE文件
+本项目中由 linyuye 持有版权的原创代码与文档采用 [MIT + NO CLAUDE License（MITNC-1.0）](LICENSE)。项目内的 WBO/Whitebophir 源码、依赖和其他第三方材料继续遵循各自的许可。
 
 ## 2026-12-03 服务器源码同步
 
